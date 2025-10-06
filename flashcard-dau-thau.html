@@ -1,0 +1,1070 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>📚 Flashcard Đấu Thầu - 50 câu đầu tiên</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .text-blue { color: #3b82f6; }
+        .text-green { color: #10b981; }
+        .text-purple { color: #8b5cf6; }
+
+        .flashcard-container {
+            perspective: 1000px;
+            margin-bottom: 30px;
+        }
+
+        .flashcard {
+            position: relative;
+            width: 100%;
+            height: 400px;
+            transition: transform 0.8s;
+            transform-style: preserve-3d;
+            cursor: pointer;
+            margin-bottom: 20px;
+        }
+
+        .flashcard.flipped {
+            transform: rotateY(180deg);
+        }
+
+        .card-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 20px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+            padding: 30px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+        }
+
+        .card-front {
+            background: white;
+            color: #333;
+        }
+
+        .card-back {
+            background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+            color: white;
+            transform: rotateY(180deg);
+        }
+
+        .question {
+            font-size: 1.3rem;
+            font-weight: 600;
+            line-height: 1.4;
+            margin-bottom: 30px;
+        }
+
+        .options {
+            display: grid;
+            gap: 12px;
+            width: 100%;
+            max-width: 500px;
+        }
+
+        .option {
+            padding: 15px;
+            border: 2px solid #e5e7eb;
+            border-radius: 10px;
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        .option:hover {
+            border-color: #3b82f6;
+            background-color: #f0f9ff;
+        }
+
+        .option.correct {
+            border-color: #10b981;
+            background-color: #ecfdf5;
+        }
+
+        .option.incorrect {
+            border-color: #ef4444;
+            background-color: #fef2f2;
+        }
+
+        .option-label {
+            font-weight: 600;
+            color: #3b82f6;
+            margin-right: 10px;
+        }
+
+        .result {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 10px;
+            background-color: #f3f4f6;
+        }
+
+        .correct-answer {
+            font-weight: 600;
+            color: #10b981;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            min-width: 120px;
+        }
+
+        .btn-primary {
+            background-color: #3b82f6;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: #2563eb;
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background-color: #6b7280;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background-color: #4b5563;
+            transform: translateY(-2px);
+        }
+
+        .btn-warning {
+            background-color: #f59e0b;
+            color: white;
+        }
+
+        .btn-warning:hover {
+            background-color: #d97706;
+            transform: translateY(-2px);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .progress-container {
+            margin-bottom: 20px;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background-color: rgba(255,255,255,0.3);
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 10px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background-color: #10b981;
+            transition: width 0.3s ease;
+        }
+
+        .progress-text {
+            color: white;
+            text-align: center;
+            font-size: 0.9rem;
+        }
+
+        .instructions {
+            text-align: center;
+            color: rgba(255,255,255,0.8);
+            font-size: 0.9rem;
+            margin-top: 20px;
+        }
+
+        .footer {
+            text-align: center;
+            color: rgba(255,255,255,0.7);
+            margin-top: 40px;
+            font-size: 0.9rem;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2rem;
+            }
+
+            .flashcard {
+                height: 350px;
+            }
+
+            .question {
+                font-size: 1.1rem;
+            }
+
+            .controls {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .btn {
+                width: 100%;
+                max-width: 200px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📚 Flashcard Đấu Thầu</h1>
+            <div class="subtitle">Phần 1: 50 câu đầu tiên</div>
+        </div>
+
+        <div class="stats">
+            <div class="stat-card">
+                <div class="stat-number text-blue" id="studied-count">0</div>
+                <div class="stat-label">Đã học</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number text-green" id="correct-count">0</div>
+                <div class="stat-label">Đúng</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number text-purple" id="accuracy">0%</div>
+                <div class="stat-label">Độ chính xác</div>
+            </div>
+        </div>
+
+        <div class="progress-container">
+            <div class="progress-bar">
+                <div class="progress-fill" id="progress-fill"></div>
+            </div>
+            <div class="progress-text" id="progress-text">Câu 1 / 50</div>
+        </div>
+
+        <div class="flashcard-container">
+            <div class="flashcard" id="flashcard" onclick="flipCard()">
+                <div class="card-face card-front">
+                    <div class="question" id="question-text"></div>
+                    <div class="options" id="options-container">
+                        <!-- Options will be inserted here -->
+                    </div>
+                    <div class="result" id="result" style="display: none;">
+                        <p>Đáp án đúng: <span class="correct-answer" id="correct-answer"></span></p>
+                    </div>
+                </div>
+                <div class="card-face card-back">
+                    <h2>Đáp án đúng</h2>
+                    <div class="correct-answer" id="back-answer" style="font-size: 4rem; font-weight: bold; margin: 20px 0;"></div>
+                    <p>Nhấn để xem câu hỏi</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="controls">
+            <button class="btn btn-secondary" onclick="previousQuestion()" id="prev-btn">← Câu trước</button>
+            <button class="btn btn-warning" onclick="resetCard()">Làm lại</button>
+            <button class="btn btn-primary" onclick="nextQuestion()" id="next-btn">Câu tiếp →</button>
+        </div>
+
+        <div class="instructions">
+            <p>💡 Nhấn vào thẻ để lật và xem đáp án</p>
+            <p>🎯 Chọn đáp án để kiểm tra kết quả</p>
+        </div>
+
+        <div class="footer">
+            <p>🌟 Chúc bạn học tập hiệu quả!</p>
+            <p>Ứng dụng được xây dựng với ❤️ để hỗ trợ ôn thi Luật Đấu thầu</p>
+        </div>
+    </div>
+
+    <script>
+        // Dữ liệu 50 câu hỏi đầu tiên
+        const questions = [
+            {
+                id: 1,
+                question: "Trường hợp nào sau đây bắt buộc phải lựa chọn nhà thầu theo quy định tại Luật Đấu thầu?",
+                options: {
+                    A: "Gói thầu thuộc dự án sử dụng vốn ngân sách nhà nước của cơ quan nhà nước",
+                    B: "Lựa chọn nhà thầu của doanh nghiệp nhà nước không sử dụng vốn ngân sách nhà nước",
+                    C: "Lựa chọn nhà thầu của đơn vị sự nghiệp công lập tự bảo đảm chi thường xuyên không sử dụng ngân sách nhà nước",
+                    D: "Gói thầu mua sắm điện nước, xăng dầu của cơ quan nhà nước"
+                },
+                correctAnswer: "A"
+            },
+            {
+                id: 2,
+                question: "Chọn phương án đúng về phạm vi điều chỉnh của Luật Đấu thầu?",
+                options: {
+                    A: "Quy định về quản lý nhà nước đối với hoạt động đấu thầu",
+                    B: "Quy định về thẩm quyền và trách nhiệm của các cơ quan, tổ chức, cá nhân trong hoạt động đấu thầu",
+                    C: "Quy định về hoạt động lựa chọn nhà thầu thực hiện gói thầu, hoạt động lựa chọn nhà đầu tư thực hiện dự án đầu tư kinh doanh",
+                    D: "Tất cả phương án trên đều đúng"
+                },
+                correctAnswer: "D"
+            },
+            {
+                id: 3,
+                question: "Trường hợp nào sau đây không thuộc đối tượng áp dụng của Luật Đấu thầu?",
+                options: {
+                    A: "Gói thầu mua thuốc, hoá chất, vật tư xét nghiệm sử dụng nguồn ngân sách nhà nước của bệnh viện công lập A",
+                    B: "Gói thầu xây dựng đường giao thông sử dụng vốn đầu tư công do Ban Quản lý dự án đầu tư xây dựng công trình tỉnh A làm chủ đầu tư",
+                    C: "Gói thầu mua sắm trang thiết bị làm việc sử dụng vốn nhà nước của Văn phòng UBND tỉnh A",
+                    D: "Hoạt động mua phần mềm kế toán của hộ kinh doanh cá thể"
+                },
+                correctAnswer: "D"
+            },
+            {
+                id: 4,
+                question: "Theo quy định pháp luật về đấu thầu, gói thầu nào được xếp vào gói thầu cung cấp dịch vụ tư vấn",
+                options: {
+                    A: "Thiết kế và cung cấp hệ thống xử lý nước thải",
+                    B: "Gói thầu lập nhiệm vụ quy hoạch vùng",
+                    C: "Gói thầu quảng cáo trên nền tảng xã hội và phát sóng trên VTV",
+                    D: "Gói thầu mua phần mềm kế toán MISA"
+                },
+                correctAnswer: "B"
+            },
+            {
+                id: 5,
+                question: "Gói thầu nào là gói thầu cung cấp dịch vụ phi tư vấn",
+                options: {
+                    A: "Gói thầu in sổ công tác của tỉnh A",
+                    B: "Gói thầu thuê kiểm toán dự án",
+                    C: "Gói thầu mua phần mềm kế toán hỗ trợ doanh nghiệp khởi nghiệp sáng tạo, doanh nghiệp nhỏ do phụ nữ làm chủ",
+                    D: "Gói thầu xây dựng trụ sở làm việc của tỉnh A."
+                },
+                correctAnswer: "A"
+            },
+            {
+                id: 6,
+                question: "Theo quy định pháp luật về đấu thầu, đấu thầu là gì?",
+                options: {
+                    A: "Là quá trình lựa chọn nhà thầu để ký kết, thực hiện hợp đồng cung cấp dịch vụ tư vấn, dịch vụ phi tư vấn, mua sắm hàng hóa, xây lắp trên cơ sở bảo đảm cạnh tranh, công bằng, minh bạch, hiệu quả kinh tế và trách nhiệm giải trình",
+                    B: "Là quá trình lựa chọn nhà đầu tư để ký kết, thực hiện hợp đồng dự án đầu tư kinh doanh trên cơ sở bảo đảm cạnh tranh, công bằng, minh bạch, hiệu quả kinh tế và trách nhiệm giải trình",
+                    C: "Là quá trình lựa chọn đơn vị để thực hiện hợp đồng thông qua các quy trình, thủ tục do pháp luật đấu thầu quy định.",
+                    D: "Phương án A và B đều đúng"
+                },
+                correctAnswer: "D"
+            },
+            {
+                id: 7,
+                question: "Đấu thầu quốc tế là gì?",
+                options: {
+                    A: "Là hoạt động đấu thầu mà nhà thầu trong nước, nước ngoài được tham dự thầu",
+                    B: "Là hoạt động đấu thầu mà nhà thầu trong nước, nước ngoài được tham dự thầu, trong đó nhà thầu trong nước bắt buộc phải liên danh với nhà thầu nước ngoài",
+                    C: "Là hoạt động đấu thầu chỉ nhà thầu quốc tế được phép tham dự thầu",
+                    D: "Là hoạt động đấu thầu chỉ nhà thầu trong nước được phép tham dự thầu"
+                },
+                correctAnswer: "A"
+            },
+            {
+                id: 8,
+                question: "Giá đề nghị trúng thầu là gì?",
+                options: {
+                    A: "Là giá dự thầu của nhà thầu ghi trong quyết định phê duyệt kết quả lựa chọn nhà thầu.",
+                    B: "Là giá dự thầu của nhà thầu được đề nghị trúng thầu sau khi đã được sửa lỗi, hiệu chỉnh sai lệch theo yêu cầu của hồ sơ mời thầu, hồ sơ yêu cầu, trừ đi giá trị giảm giá (nếu có)",
+                    C: "Là giá dự thầu của nhà thầu chưa tính sửa lỗi, hiệu chỉnh sai lệch và giá trị giảm giá (nếu có)",
+                    D: "Là giá trị ghi trong hợp đồng giữa chủ đầu tư và nhà thầu"
+                },
+                correctAnswer: "B"
+            },
+            {
+                id: 9,
+                question: "Theo quy định pháp luật về đấu thầu, hàng hóa gồm?",
+                options: {
+                    A: "Máy móc, thiết bị, nguyên liệu, nhiên liệu, vật liệu, vật tư, phụ tùng; sản phẩm; phương tiện; hàng tiêu dùng, phần mềm thương mại",
+                    B: "Thuốc, hóa chất, vật tư xét nghiệm, thiết bị y tế",
+                    C: "Phương án A và B đều đúng",
+                    D: "Logistics, bảo hiểm, quảng cáo, nghiệm thu chạy thử, chụp ảnh vệ tinh"
+                },
+                correctAnswer: "C"
+            },
+            {
+                id: 10,
+                question: "Đối tượng được hưởng ưu đãi trong lựa chọn nhà thầu là gì?",
+                options: {
+                    A: "Hàng hóa có xuất xứ Việt Nam",
+                    B: "Nhà thầu trong nước sản xuất hàng hóa có xuất xứ Việt Nam phù hợp với hồ sơ mời thầu",
+                    C: "Sản phẩm, dịch vụ thân thiện môi trường theo quy định của pháp luật về bảo vệ môi trường",
+                    D: "Tất cả các phương án trên đều đúng"
+                },
+                correctAnswer: "D"
+            },
+            {
+                id: 11,
+                question: "Nhà thầu trong nước nào được hưởng ưu đãi trong lựa chọn nhà thầu?",
+                options: {
+                    A: "Nhà thầu trong nước sản xuất hàng hóa có xuất xứ Việt Nam phù hợp với hồ sơ mời thầu",
+                    B: "Nhà thầu trong nước tham dự thầu với tư cách độc lập hoặc liên danh với nhà thầu trong nước khác khi tham dự đấu thầu quốc tế",
+                    C: "Nhà thầu có sử dụng lao động nữ, thương binh, người khuyết tật hoặc người dân tộc thiểu số",
+                    D: "Tất cả các phương án trên đều đúng"
+                },
+                correctAnswer: "D"
+            },
+            {
+                id: 12,
+                question: "Trường hợp nào sau đây cơ quan, tổ chức, doanh nghiệp được tự quyết định việc lựa chọn nhà thầu trên cơ sở bảo đảm công khai, minh bạch, hiệu quả kinh tế và trách nhiệm giải trình?",
+                options: {
+                    A: "Thực hiện gói thầu thuộc dự án sử dụng vốn đầu tư công của cơ quan nhà nước",
+                    B: "Thực hiện gói thầu thuộc dự án sử dụng vốn đầu tư công của đơn vị sự nghiệp công lập bảo đảm một phần chi thường xuyên",
+                    C: "Thực hiện gói thầu thuộc dự án sử dụng vốn ngân sách nhà nước của",
+                    D: "Lựa chọn nhà thầu của doanh nghiệp nhà nước không sử dụng vốn ngân sách nhà nước, đơn vị sự nghiệp công lập tự bảo đảm chi thường xuyên và chi đầu tư, đơn vị sự nghiệp công lập tự bảo đảm chi thường xuyên không sử dụng ngân sách nhà nước"
+                },
+                correctAnswer: "D"
+            },
+            {
+                id: 13,
+                question: "Ngôn ngữ sử dụng đối với đấu thầu quốc tế là gì?",
+                options: {
+                    A: "Tiếng Việt",
+                    B: "Tiếng Đức",
+                    C: "Tiếng Anh hoặc tiếng việt và tiếng Anh",
+                    D: "Tiếng Đức hoặc tiếng Anh"
+                },
+                correctAnswer: "C"
+            },
+            {
+                id: 14,
+                question: "Đối với đấu thầu quốc tế, trường hợp ngôn ngữ sử dụng trong hồ sơ mời thầu là tiếng Việt và tiếng Anh thì khi tham dự thầu, nhà thầu sử dụng ngôn ngữ gì?",
+                options: {
+                    A: "Chỉ tiếng Việt",
+                    B: "Chỉ tiếng Anh",
+                    C: "Tiếng Việt hoặc tiếng Anh",
+                    D: "Bắt buộc cả tiếng Việt và tiếng Anh"
+                },
+                correctAnswer: "C"
+            },
+            {
+                id: 15,
+                question: "Điều kiện để tổ chức đấu thầu quốc tế lựa chọn nhà thầu thực hiện mua sắm hàng hóa là gì?",
+                options: {
+                    A: "Gói thầu mua sắm hàng hóa thông dụng, đơn giản, có sẵn trên thị trường",
+                    B: "Gói thầu mua sắm hàng hóa mà hàng hóa đó trong nước sản xuất được và đáp ứng các yêu cầu về kỹ thuật, chất lượng, giá nhưng chủ đầu tư yêu cầu phải mua hàng hóa nhập khẩu",
+                    C: "Gói thầu mua sắm hàng hóa mà hàng hóa đó trong nước không sản xuất được hoặc sản xuất được nhưng không đáp ứng một trong các yêu cầu về kỹ thuật, chất lượng, giá",
+                    D: "Gói thầu mua sắm hàng hóa thông dụng đã được nhập khẩu và chào bán tại Việt Nam nhưng hàng hóa đó trong nước không sản xuất được"
+                },
+                correctAnswer: "C"
+            },
+            {
+                id: 16,
+                question: "Trong trường hợp hủy thầu, toàn bộ hồ sơ liên quan đến quá trình lựa chọn nhà thầu của gói thầu đó có cần phải lưu trữ không?",
+                options: {
+                    A: "Không cần lưu trữ, hủy hồ sơ ngay sau khi quyết định hủy thầu được ban hành nhưng phải đảm bảo thông tin không bị tiết lộ",
+                    B: "Không cần lưu trữ, trả lại hồ sơ cho nhà thầu theo nguyên trạng ngay sau khi quyết định hủy thầu được ban hành",
+                    C: "Có cần lưu trữ, trong thời hạn 05 năm kể từ ngày quyết định hủy thầu được ban hành",
+                    D: "Có cần lưu trữ, trong thời hạn 03 năm kể từ ngày quyết định hủy thầu được ban hành"
+                },
+                correctAnswer: "C"
+            },
+            {
+                id: 17,
+                question: "Trường hợp hồ sơ đề xuất về tài chính của Nhà thầu không vượt qua bước đánh giá về kỹ thuật, Nhà thầu từ chối nhận lại hồ sơ đề xuất của mình thì chủ đầu tư phải xử lý như thế nào?",
+                options: {
+                    A: "Chủ đầu tư xem xét, quyết định việc hủy hồ sơ nhưng phải đảm bảo thông tin không bị tiết lộ",
+                    B: "Chủ đầu tư phải lưu trữ theo quy định của pháp luật về lưu trữ",
+                    C: "Chủ đầu tư lưu trữ tối thiểu 05 năm",
+                    D: "Tất cả các phương án trên đều sai"
+                },
+                correctAnswer: "A"
+            },
+            {
+                id: 18,
+                question: "Hồ sơ hoàn công và quyết toán của gói thầu được lưu trữ theo quy định nào?",
+                options: {
+                    A: "Quy định nội bộ của nhà thầu",
+                    B: "Quy định của tư vấn giám sát",
+                    C: "Quy định của pháp luật về lưu trữ",
+                    D: "Tất cả phương án trên đều sai"
+                },
+                correctAnswer: "C"
+            },
+            {
+                id: 19,
+                question: "Đối với gói thầu xây lắp đấu thầu không qua mạng, hồ sơ đề xuất tài chính của nhà thầu không được lựa chọn sẽ được trả lại khi nào?",
+                options: {
+                    A: "Khi gửi thư mời thương thảo",
+                    B: "Khi kết thúc giai đoạn đánh giá kỹ thuật",
+                    C: "Khi hoàn trả bảo đảm dự thầu của nhà thầu không được lựa chọn hoặc đăng tải kết quả lựa chọn nhà thầu",
+                    D: "Khi ký hợp đồng"
+                },
+                correctAnswer: "C"
+            },
+            {
+                id: 20,
+                question: "Đối với đấu thầu quốc tế, hồ sơ mời thầu được phát hành như thế nào?",
+                options: {
+                    A: "HSMT được phát hành trên Hệ thống mạng đấu thầu quốc gia; Nhà thầu nộp tiền mua bản điện tử hồ sơ mời thầu khi nộp hồ sơ dự thầu",
+                    B: "HSMT được bán vào giờ hành chính từ thứ 2 tới thứ 6 tại địa chỉ do Chủ đầu tư quy định",
+                    C: "Phương án A và B đều đúng",
+                    D: "Phương án A và B đều sai"
+                },
+                correctAnswer: "A"
+            },
+            {
+                id: 21,
+                question: "Đối với gói thầu sử dụng vốn ngân sách nhà nước, tiền bán bản điện tử hồ sơ mời thầu, hồ sơ yêu cầu sẽ được xử lý như thế nào?",
+                options: {
+                    A: "Sử dụng theo quy chế tài chính của chủ đầu tư",
+                    B: "Nộp vào ngân sách nhà nước theo quy định của Luật Ngân sách nhà nước",
+                    C: "Sử dụng theo cơ chế khoán chi",
+                    D: "Tất cả các đáp án trên đều sai"
+                },
+                correctAnswer: "B"
+            },
+            {
+                id: 22,
+                question: "Chi phí đăng tải quyết định phê duyệt kế hoạch lựa chọn nhà thầu và quyết định phê duyệt kết quả lựa chọn nhà thầu lên Hệ thống mạng đấu thầu quốc gia đối với gói thầu chỉ định thầu là bao nhiêu?",
+                options: {
+                    A: "220.000 đồng/1 gói thầu (đã bao gồm thuế giá trị gia tăng)",
+                    B: "330.000 đồng/1 gói thầu (đã bao gồm thuế giá trị gia tăng)",
+                    C: "Miễn phí",
+                    D: "110.000 đồng/1 gói thầu (đã bao gồm thuế giá trị gia tăng)"
+                },
+                correctAnswer: "C"
+            },
+            {
+                id: 23,
+                question: "Thành viên tổ chuyên gia cần có tối thiểu bao nhiêu năm kinh nghiệm trong lĩnh vực liên quan?",
+                options: {
+                    A: "01 năm công tác thuộc một trong các lĩnh vực liên quan đến nội dung pháp lý, kỹ thuật, tài chính của gói thầu",
+                    B: "02 năm công tác thuộc một trong các lĩnh vực liên quan đến nội dung pháp lý, kỹ thuật, tài chính của gói thầu",
+                    C: "03 năm công tác thuộc một trong các lĩnh vực liên quan đến nội dung pháp lý, kỹ thuật, tài chính của gói thầu",
+                    D: "Không có quy định về số năm kinh nghiệm"
+                },
+                correctAnswer: "C"
+            },
+            {
+                id: 24,
+                question: "Đơn vị sự nghiệp công lập A đã trúng thầu gói thầu tổ chức lớp đào tạo cán bộ cho UBND tỉnh X sử dụng vốn ngân sách địa phương. Đơn vị sự nghiệp công lập A có phải tổ chức lựa chọn nhà thầu theo Luật Đấu thầu để thuê dịch vụ hậu cần (như địa điểm ăn nghỉ, photo tài liệu, hội trường tổ chức) hay không?",
+                options: {
+                    A: "Phải lựa chọn nhà thầu theo quy định của Luật Đấu thầu",
+                    B: "Căn cứ vào hợp đồng quy định giữa đơn vị A và UBND tỉnh X",
+                    C: "Đơn vị A được tự quyết định việc mua sắm trên cơ sở bảo đảm công khai, minh bạch, hiệu quả và trách nhiệm giải trình",
+                    D: "Căn cứ theo phân cấp quyết định mua sắm của UBND tỉnh X"
+                },
+                correctAnswer: "C"
+            },
+            {
+                id: 25,
+                question: "Sở Y tế tỉnh A được doanh nghiệp trong nước tài trợ 5 tỷ đồng để mua sắm thuốc phục vụ khám chữa bệnh cho người nghèo, hỏi Sở Y tế có phải tổ chức đấu thầu thuốc theo quy định của Luật Đấu thầu không?",
+                options: {
+                    A: "Sở Y tế A được tự quyết định việc mua sắm trên cơ sở bảo đảm công khai, minh bạch, hiệu quả và trách nhiệm giải trình trong trường hợp nhà tài trợ yêu cầu không lựa chọn nhà thầu theo quy định của Luật Đấu thầu",
+                    B: "Sở Y tế A phải tổ chức lựa chọn nhà thầu theo quy định của Luật Đấu thầu",
+                    C: "Sở Y tế A phải tổ chức lựa chọn nhà thầu theo quy định của Luật Đấu thầu",
+                    D: "Phải xin ý kiến của UBND tỉnh A để có cơ sở xác định có phải tổ chức lựa chọn nhà thầu theo Luật Đấu thầu hay không"
+                },
+                correctAnswer: "A"
+            },
+            {
+                id: 26,
+                question: "Gói thầu nào sau đây thuộc trường hợp được áp dụng chào hàng cạnh tranh?",
+                options: {
+                    A: "Tất cả gói thầu hàng hoá có giá không quá 10 tỷ đồng",
+                    B: "Gói thầu dịch vụ phi tư vấn thông dụng, đơn giản có giá không quá 10 tỷ đồng",
+                    C: "Gói thầu dịch vụ tư vấn thông dụng, đơn giản có giá không quá 5 tỷ đồng",
+                    D: "Gói thầu xây lắp công trình đơn giản đã có dự toán được phê duyệt có giá không quá 15 tỷ đồng"
+                },
+                correctAnswer: "B"
+            },
+            {
+                id: 27,
+                question: "Đối với gói thầu mua sắm hàng hóa thông dụng, sẵn có trên thị trường có giá gói thầu 05 tỷ đồng thì kế hoạch lựa chọn nhà thầu phê duyệt áp dụng hình thức lựa chọn nhà thầu nào sau đây?",
+                options: {
+                    A: "Chỉ được áp dụng hình thức chào hàng cạnh tranh",
+                    B: "Được áp dụng hình thức chào hàng cạnh tranh hoặc đấu thầu rộng rãi",
+                    C: "Bắt buộc áp dụng hình thức chỉ định thầu",
+                    D: "Được áp dụng hình thức chỉ định thầu hoặc chào hàng cạnh tranh hoặc đấu thầu rộng rãi"
+                },
+                correctAnswer: "B"
+            },
+            {
+                id: 28,
+                question: "Hạn mức chỉ định thầu đối với gói thầu không hình thành dự án thuộc dự toán mua sắm thường xuyên là:",
+                options: {
+                    A: "500 triệu đồng",
+                    B: "800 triệu đồng",
+                    C: "01 tỷ đồng",
+                    D: "300 triệu đồng"
+                },
+                correctAnswer: "A"
+            },
+            {
+                id: 29,
+                question: "Hạn mức chỉ định thầu đối với gói thầu mua sắm hàng hóa thuộc dự án đầu tư là:",
+                options: {
+                    A: "800 triệu đồng",
+                    B: "500 triệu đồng",
+                    C: "01 tỷ đồng",
+                    D: "02 tỷ đồng"
+                },
+                correctAnswer: "D"
+            },
+            {
+                id: 30,
+                question: "Phương án nào không phải là một trong các hình thức lựa chọn nhà thầu được phê duyệt trong kế hoạch lựa chọn nhà thầu?",
+                options: {
+                    A: "Đấu thầu rộng rãi",
+                    B: "Đấu thầu hạn chế",
+                    C: "Mua sắm trực tiếp",
+                    D: "Đấu thầu qua mạng"
+                },
+                correctAnswer: "D"
+            },
+            {
+                id: 31,
+                question: "Gói thầu lựa chọn tư vấn là tổ chức có giá gói thầu là 500 triệu đồng áp dụng hình thức lựa chọn nhà thầu nào?",
+                options: {
+                    A: "Chỉ được áp dụng hình thức chỉ định thầu",
+                    B: "Được áp dụng hình thức chỉ định thầu hoặc đấu thầu rộng rãi",
+                    C: "Áp dụng hình thức chào hàng cạnh tranh",
+                    D: "Được áp dụng hình thức chỉ định thầu hoặc đấu thầu rộng rãi hoặc chào hàng cạnh tranh"
+                },
+                correctAnswer: "B"
+            },
+            {
+                id: 32,
+                question: "Chọn phương án đúng về hạn mức đối với đấu thầu rộng rãi?",
+                options: {
+                    A: "Không quy định hạn mức áp dụng",
+                    B: "Trên 20 tỷ đồng",
+                    C: "Trên 10 tỷ đồng",
+                    D: "Trên 20 tỷ đồng đối với xây lắp, hàng hoá; trên 10 tỷ đồng đối với gói thầu dịch vụ tư vấn, phi tư vấn"
+                },
+                correctAnswer: "A"
+            },
+            {
+                id: 33,
+                question: "Chọn phương án đúng về loại gói thầu đối với hình thức mua sắm trực tiếp?",
+                options: {
+                    A: "Chỉ gói thầu hàng hoá",
+                    B: "Chỉ gói thầu xây lắp",
+                    C: "Chỉ gói thầu phi tư vấn",
+                    D: "Gói thầu hàng hóa và phi tư vấn"
+                },
+                correctAnswer: "D"
+            },
+            {
+                id: 34,
+                question: "Đâu không phải là điều kiện để áp dụng mua sắm trực tiếp?",
+                options: {
+                    A: "Nhà thầu đã trúng thầu thông qua đấu thầu rộng rãi, đấu thầu hạn chế và đã ký hợp đồng gói thầu thực hiện gói thầu trước đó",
+                    B: "Thời gian từ khi ký hợp đồng gói thầu trước đến ngày phê duyệt kết quả mua sắm trực tiếp không quá 12 tháng",
+                    C: "Đơn giá các phần việc thuộc gói thầu mua sắm trực tiếp không vượt đơn giá phần việc tương ứng của gói thầu đã ký trước đó thuộc gói thầu tương tự đã ký hợp đồng trước đó, đồng thời, phù hợp với giá thị trường tại thời điểm hoàn thiện hợp đồng",
+                    D: "Chủ đầu tư được áp dụng mua sắm trực tiếp nhiều lần đối với các loại hàng hóa thuộc gói thầu"
+                },
+                correctAnswer: "D"
+            },
+            {
+                id: 35,
+                question: "Hãy chọn phương án đúng về hình thức đặt hàng?",
+                options: {
+                    A: "Là một trong các hình thức lựa chọn nhà thầu",
+                    B: "Pháp luật quản lý ngành, lĩnh vực quy định về quy trình, thủ tục đặt hàng khác với quy trình, thủ tục của pháp luật về đấu thầu thì áp dụng quy định của pháp luật về đấu thầu.",
+                    C: "Đặt hàng chỉ được áp dụng cho sản phẩm, dịch vụ công",
+                    D: "Đặt hàng chỉ áp dụng đối với nguồn chi thường xuyên ngân sách nhà nước, không được áp dụng đối với nguồn vốn khác"
+                },
+                correctAnswer: "A"
+            },
+            {
+                id: 36,
+                question: "Kế hoạch lựa chọn nhà thầu của dự án thuộc đối tượng áp dụng của Luật Đấu thầu bắt buộc phải đăng tải ở đâu?",
+                options: {
+                    A: "Hệ thống mạng đấu thầu quốc gia",
+                    B: "Báo Tài chính-Đầu tư",
+                    C: "Cổng Thông tin điện tử của Bộ, ngành",
+                    D: "Phương án A và B đều đúng"
+                },
+                correctAnswer: "A"
+            },
+            {
+                id: 37,
+                question: "Chậm nhất là bao nhiêu ngày thì kế hoạch lựa chọn nhà thầu phải được đăng tải trên Hệ thống mạng đấu thầu quốc gia?",
+                options: {
+                    A: "05 ngày làm việc kể từ ngày kế hoạch lựa chọn nhà thầu được ban hành",
+                    B: "07 ngày kể từ ngày kế hoạch lựa chọn nhà thầu được ban hành",
+                    C: "07 ngày làm việc kể từ ngày kế hoạch lựa chọn nhà thầu được ban hành",
+                    D: "10 ngày kể từ ngày kế hoạch lựa chọn nhà thầu được ban hành"
+                },
+                correctAnswer: "A"
+            },
+            {
+                id: 38,
+                question: "Kế hoạch lựa chọn nhà thầu bao gồm nội dung nào sau đây?",
+                options: {
+                    A: "Giá gói thầu",
+                    B: "Thời gian thực hiện hợp đồng",
+                    C: "Giám sát hoạt động đấu thầu",
+                    D: "Cả 3 phương án trên đều đúng"
+                },
+                correctAnswer: "A"
+            },
+            {
+                id: 39,
+                question: "Đối với nội dung mua sắm có giá không quá 50 triệu đồng thì được thực hiện như thế nào?",
+                options: {
+                    A: "Không phải lập kế hoạch lựa chọn nhà thầu nhưng phải thực hiện mua sắm trên cơ sở tiết kiệm, hiệu quả, bảo đảm đầy đủ hoá đơn, chứng từ",
+                    B: "Không phải lập kế hoạch lựa chọn nhà thầu nhưng phải thực hiện mua sắm theo giá công khai, giá niêm yết và không cần hoá đơn, chứng từ",
+                    C: "Được hình thành gói thầu để thực hiện lựa chọn nhà thầu theo một trong hình thức lựa chọn nhà thầu (đấu thầu rộng rãi, chào hàng cạnh tranh, chỉ định thầu....) nhưng phải lập kế hoạch lựa chọn nhà thầu",
+                    D: "Phương án A và C đúng"
+                },
+                correctAnswer: "D"
+            },
+            {
+                id: 40,
+                question: "Bảo đảm cạnh tranh trong đấu thầu thuộc nội dung đánh giá về?",
+                options: {
+                    A: "Tư cách hợp lệ",
+                    B: "Năng lực, kinh nghiệm",
+                    C: "Kỹ thuật",
+                    D: "Tài chính"
+                },
+                correctAnswer: "A"
+            },
+            {
+                id: 41,
+                question: "Nhà thầu tham gia đấu thầu gói thầu hàng hóa phải độc lập với chủ thể nào sau đây?",
+                options: {
+                    A: "Phải độc lập với nhà thầu tư vấn lập hồ sơ mời thầu gói thầu hàng hóa",
+                    B: "Phải độc lập với nhà thầu khác khi tham gia đấu thầu rộng rãi",
+                    C: "Phải độc lập với nhà thầu tư vấn lập kế hoạch tổng thể lựa chọn nhà thầu",
+                    D: "Phải độc lập với nhà thầu tư vấn lập kế hoạch lựa chọn nhà thầu"
+                },
+                correctAnswer: "A"
+            },
+            {
+                id: 42,
+                question: "Nhận định nào sau đây không phù hợp với quy định về bảo đảm cạnh tranh trong đấu thầu?",
+                options: {
+                    A: "Nhà thầu tham dự thầu phải độc lập với chủ đầu tư, trừ trường hợp: nhà thầu là đơn vị sự nghiệp công lập thuộc cơ quan quản lý nhà nước có chức năng, nhiệm vụ được giao phù hợp với tính chất gói thầu của cơ quan quản lý nhà nước đó; đơn vị sự nghiệp công lập và doanh nghiệp có cùng một cơ quan trực tiếp quản lý, góp vốn; các đơn vị sự nghiệp công lập có cùng một cơ quan trực tiếp quản lý",
+                    B: "Nhà thầu tham dự thầu phải độc lập với nhà thầu tư vấn quản lý dự án, tư vấn giám sát",
+                    C: "Nhà thầu tham dự thầu phải độc lập với nhà thầu tư vấn lập, thẩm tra, thẩm định hồ sơ thiết kế, dự toán",
+                    D: "Nhà thầu thực hiện hợp đồng phải độc lập với nhà thầu tư vấn lập kế hoạch lựa chọn nhà thầu."
+                },
+                correctAnswer: "D"
+            },
+            {
+                id: 43,
+                question: "Nội dung nào sau đây không thuộc quy định về bảo đảm cạnh tranh trong đấu thầu khi nhà thầu tham dự thầu đấu thầu rộng rãi gói thầu EPC, EP, EC?",
+                options: {
+                    A: "Nhà thầu tham dự thầu phải độc lập với nhà thầu lập, thẩm tra thiết kế FEED",
+                    B: "Nhà thầu tham dự thầu phải độc lập với nhà thầu lập, thẩm tra báo cáo nghiên cứu khả thi trong trường hợp không lập thiết kế FEED",
+                    C: "Nhà thầu tham dự thầu phải độc lập với nhà thầu lập, thẩm tra báo cáo kinh tế kỹ thuật trong trường hợp không lập báo cáo nghiên cứu khả thi, không lập thiết kế FEED theo quy định của pháp luật về xây dựng",
+                    D: "Nhà thầu tham dự thầu phải độc lập với nhà thầu khác cùng tham dự đấu thầu rộng rãi"
+                },
+                correctAnswer: "D"
+            },
+            {
+                id: 44,
+                question: "Nội dung nào là nội dung đánh giá tính hợp lệ của hồ sơ dự thầu?",
+                options: {
+                    A: "Nhân sự chủ chốt",
+                    B: "Hiệu lực của hồ sơ dự thầu",
+                    C: "Năng lực tài chính",
+                    D: "Việc thực hiện nghĩa vụ kê khai thuế, nộp thuế"
+                },
+                correctAnswer: "B"
+            },
+            {
+                id: 45,
+                question: "Nội dung nào không phải là tiêu chuẩn đánh giá về tính hợp lệ của hồ sơ dự thầu gói thầu tư vấn ?",
+                options: {
+                    A: "Hiệu lực của hồ sơ đề xuất về kỹ thuật đáp ứng yêu cầu theo quy định trong hồ sơ mời thầu",
+                    B: "Có bản gốc hồ sơ đề xuất về kỹ thuật",
+                    C: "Bảo đảm dự thầu hợp lệ",
+                    D: "Đã thực hiện nghĩa vụ kê khai thuế và nộp thuế"
+                },
+                correctAnswer: "C"
+            },
+            {
+                id: 46,
+                question: "Đối với gói thầu mua sắm hàng hóa, xây lắp, phi tư vấn, phương pháp để đánh giá về năng lực và kinh nghiệm là?",
+                options: {
+                    A: "Sử dụng tiêu chí đạt, không đạt",
+                    B: "Sử dụng phương pháp chấm điểm",
+                    C: "Kết hợp cả hai phương pháp: tiêu chí đạt, không đạt và phương pháp chấm điểm",
+                    D: "Phương pháp dựa trên kỹ thuật"
+                },
+                correctAnswer: "A"
+            },
+            {
+                id: 47,
+                question: "Tiêu chuẩn đánh giá năng lực kinh nghiệm đối với gói thầu mua sắm hàng hóa bao gồm?",
+                options: {
+                    A: "Doanh thu bình quân 3 năm gần nhất",
+                    B: "Giấy phép bán hàng của nhà sản xuất",
+                    C: "Số năm thành lập của doanh nghiệp",
+                    D: "Năng lực quản lý của doanh nghiệp"
+                },
+                correctAnswer: "A"
+            },
+            {
+                id: 48,
+                question: "Nội dung nào là tiêu chuẩn đánh giá về năng lực và kinh nghiệm không bắt buộc đối với gói thầu mua sắm hàng hóa?",
+                options: {
+                    A: "Kinh nghiệm thực hiện hợp đồng cung cấp hàng hóa tương tự",
+                    B: "Giá trị tài sản ròng của nhà thầu",
+                    C: "Doanh thu của nhà thầu",
+                    D: "Việc thực hiện nghĩa vụ kê khai thuế, nộp thuế"
+                },
+                correctAnswer: "A"
+            },
+            {
+                id: 49,
+                question: "Nội dung nào là tiêu chuẩn đánh giá về năng lực và kinh nghiệm bắt buộc đối với gói thầu xây lắp tổ chức đấu thầu rộng rãi không qua mạng?",
+                options: {
+                    A: "Có bản gốc hồ sơ dự thầu",
+                    B: "Có tên trong danh sách ngắn",
+                    C: "Năng lực tài chính",
+                    D: "Có bảo đảm dự thầu hợp lệ"
+                },
+                correctAnswer: "C"
+            },
+            {
+                id: 50,
+                question: "Tiêu chuẩn đánh giá về kỹ thuật được yêu cầu về nhãn hiệu theo nguyên tắc chung nguyên nhiên vật liệu, vật tư và các yêu cầu đầu vào đối với trường hợp nào?",
+                options: {
+                    A: "Nội dung công việc xây lắp thuộc gói thầu xây lắp, gói thầu EC",
+                    B: "Nội dung công việc xây lắp thuộc gói thầu EPC",
+                    C: "Nội dung công việc xây lắp thuộc gói thầu EPC và gói thầu PC",
+                    D: "Nội dung công việc xây lắp thuộc gói thầu xây lắp và gói thầu PC"
+                },
+                correctAnswer: "A"
+            }
+        ];
+
+        // Biến trạng thái
+        let currentIndex = 0;
+        let studiedCount = 0;
+        let correctCount = 0;
+        let selectedAnswer = null;
+
+        // DOM elements
+        const flashcard = document.getElementById('flashcard');
+        const questionText = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const result = document.getElementById('result');
+        const correctAnswerSpan = document.getElementById('correct-answer');
+        const backAnswer = document.getElementById('back-answer');
+        const progressFill = document.getElementById('progress-fill');
+        const progressText = document.getElementById('progress-text');
+        const studiedCountSpan = document.getElementById('studied-count');
+        const correctCountSpan = document.getElementById('correct-count');
+        const accuracySpan = document.getElementById('accuracy');
+        const prevBtn = document.getElementById('prev-btn');
+        const nextBtn = document.getElementById('next-btn');
+
+        // Khởi tạo
+        function init() {
+            displayQuestion();
+            updateStats();
+        }
+
+        // Hiển thị câu hỏi
+        function displayQuestion() {
+            const question = questions[currentIndex];
+            questionText.textContent = question.question;
+
+            optionsContainer.innerHTML = '';
+            Object.entries(question.options).forEach(([key, value]) => {
+                const optionDiv = document.createElement('div');
+                optionDiv.className = 'option';
+                optionDiv.innerHTML = `
+                    <span class="option-label">${key}.</span>
+                    <span>${value}</span>
+                `;
+                optionDiv.onclick = () => selectAnswer(key);
+                optionsContainer.appendChild(optionDiv);
+            });
+
+            result.style.display = 'none';
+            selectedAnswer = null;
+            updateProgress();
+            updateNavigationButtons();
+        }
+
+        // Chọn đáp án
+        function selectAnswer(answer) {
+            if (selectedAnswer) return; // Không cho chọn lại
+
+            selectedAnswer = answer;
+            const question = questions[currentIndex];
+            const isCorrect = answer === question.correctAnswer;
+
+            studiedCount++;
+            if (isCorrect) {
+                correctCount++;
+            }
+
+            // Cập nhật giao diện
+            const options = document.querySelectorAll('.option');
+            options.forEach(option => {
+                const label = option.querySelector('.option-label').textContent.replace('.', '');
+                if (label === question.correctAnswer) {
+                    option.classList.add('correct');
+                } else if (label === answer) {
+                    option.classList.add('incorrect');
+                }
+            });
+
+            // Hiển thị kết quả
+            correctAnswerSpan.textContent = question.correctAnswer;
+            result.style.display = 'block';
+
+            updateStats();
+        }
+
+        // Lật thẻ
+        function flipCard() {
+            if (!selectedAnswer) return; // Chỉ lật khi đã chọn đáp án
+            flashcard.classList.toggle('flipped');
+            if (flashcard.classList.contains('flipped')) {
+                backAnswer.textContent = questions[currentIndex].correctAnswer;
+            }
+        }
+
+        // Câu tiếp theo
+        function nextQuestion() {
+            if (currentIndex < questions.length - 1) {
+                currentIndex++;
+                flashcard.classList.remove('flipped');
+                displayQuestion();
+            }
+        }
+
+        // Câu trước
+        function previousQuestion() {
+            if (currentIndex > 0) {
+                currentIndex--;
+                flashcard.classList.remove('flipped');
+                displayQuestion();
+            }
+        }
+
+        // Làm lại
+        function resetCard() {
+            flashcard.classList.remove('flipped');
+            displayQuestion();
+        }
+
+        // Làm lại từ đầu
+        function resetQuiz() {
+            currentIndex = 0;
+            studiedCount = 0;
+            correctCount = 0;
+            selectedAnswer = null;
+            flashcard.classList.remove('flipped');
+            updateStats();
+            displayQuestion();
+        }
+
+        // Cập nhật tiến độ
+        function updateProgress() {
+            const progress = ((currentIndex + 1) / questions.length) * 100;
+            progressFill.style.width = progress + '%';
+            progressText.textContent = `Câu ${currentIndex + 1} / ${questions.length}`;
+        }
+
+        // Cập nhật thống kê
+        function updateStats() {
+            studiedCountSpan.textContent = studiedCount;
+            correctCountSpan.textContent = correctCount;
+            const accuracy = studiedCount > 0 ? Math.round((correctCount / studiedCount) * 100) : 0;
+            accuracySpan.textContent = accuracy + '%';
+        }
+
+        // Cập nhật nút điều hướng
+        function updateNavigationButtons() {
+            prevBtn.disabled = currentIndex === 0;
+            nextBtn.disabled = currentIndex === questions.length - 1;
+        }
+
+        // Khởi tạo khi tải trang
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
